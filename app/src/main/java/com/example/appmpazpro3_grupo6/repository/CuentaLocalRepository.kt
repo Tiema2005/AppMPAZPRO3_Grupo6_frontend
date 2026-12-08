@@ -20,7 +20,9 @@ private val Context.cuentaDataStore by preferencesDataStore(
 data class CuentaEstudiante(
     val nombre: String,
     val correo: String,
-    val curso: String
+    val curso: String,
+    val id: Long = 0L,
+    val rol: String = "ESTUDIANTE"
 )
 
 class CuentaLocalRepository(context: Context) {

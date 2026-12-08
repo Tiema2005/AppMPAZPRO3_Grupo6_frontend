@@ -83,6 +83,9 @@ class ClienteEstudiantesMPAZ private constructor(
     val progresoApi: ProgresoApiMPAZ =
         retrofit.create(ProgresoApiMPAZ::class.java)
 
+    val rolesApi: RolesApiMPAZ =
+        retrofit.create(RolesApiMPAZ::class.java)
+
     fun limpiarSesion() {
         cookies.limpiar()
     }

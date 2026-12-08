@@ -1,5 +1,6 @@
 package com.example.appmpazpro3_grupo6.repository
 
+import com.example.appmpazpro3_grupo6.data.remote.ActualizarPerfilMPAZ
 import com.example.appmpazpro3_grupo6.data.remote.ClienteEstudiantesMPAZ
 import com.example.appmpazpro3_grupo6.data.remote.EstudianteRespuestaMPAZ
 import com.example.appmpazpro3_grupo6.data.remote.LoginEstudianteMPAZ
@@ -106,6 +107,23 @@ class CuentaRemotaRepository(
         return estudiante.toCuentaEstudiante()
     }
 
+    suspend fun actualizarPerfil(nombre: String): CuentaEstudiante {
+        val respuesta = cliente.api.actualizarPerfil(
+            ActualizarPerfilMPAZ(nombre = nombre.trim())
+        )
+        if (!respuesta.isSuccessful) {
+            val mensaje = when (respuesta.code()) {
+                400 -> "Revisa el nombre ingresado."
+                401 -> "Tu sesión expiró. Inicia sesión nuevamente."
+                else -> "No se pudo actualizar el perfil. Código ${respuesta.code()}."
+            }
+            throw ErrorCuentaRemota(mensaje)
+        }
+        val actualizado = respuesta.body()
+            ?: throw ErrorCuentaRemota("El servidor no devolvió el perfil actualizado.")
+        return actualizado.toCuentaEstudiante()
+    }
+
     suspend fun cerrarSesion() {
 
         try {
@@ -130,7 +148,11 @@ class CuentaRemotaRepository(
         return CuentaEstudiante(
             nombre = nombre,
             correo = correo,
-            curso = curso
+            curso = curso,
+            id = id,
+            rol = rol?.uppercase()?.takeIf { it in setOf(
+                "ESTUDIANTE", "DOCENTE", "APODERADO", "ADMINISTRADOR"
+            ) } ?: "ESTUDIANTE"
         )
     }
 }

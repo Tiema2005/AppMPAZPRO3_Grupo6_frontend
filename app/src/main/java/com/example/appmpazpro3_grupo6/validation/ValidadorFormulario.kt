@@ -72,6 +72,12 @@ object ValidadorFormulario {
         )
     }
 
+    fun validarNombrePerfil(nombre: String): String? = when {
+        nombre.isBlank() -> "Ingresa tu nombre"
+        nombre.trim().length > 120 -> "El nombre no puede superar 120 caracteres"
+        else -> null
+    }
+
     private fun validarCorreo(correo: String): String? {
         return when {
             correo.isBlank() ->

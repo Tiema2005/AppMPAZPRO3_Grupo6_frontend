@@ -175,6 +175,32 @@ class CuentaViewModel(
         }
     }
 
+    fun actualizarPerfil(
+        nombre: String,
+        onExito: (CuentaEstudiante) -> Unit
+    ) {
+        if (_procesando.value) return
+        viewModelScope.launch {
+            _procesando.value = true
+            _mensajeError.value = null
+            try {
+                val actualizado = repositorio.actualizarPerfil(nombre)
+                _cuentaActual.value = actualizado
+                onExito(actualizado)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: ErrorCuentaRemota) {
+                _mensajeError.value = e.message
+            } catch (e: IOException) {
+                _mensajeError.value = "No fue posible conectarse con el servidor."
+            } catch (e: Exception) {
+                _mensajeError.value = "No fue posible guardar los cambios."
+            } finally {
+                _procesando.value = false
+            }
+        }
+    }
+
     fun cerrarSesion() {
 
         if (_procesando.value) return

@@ -4,11 +4,21 @@ import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 
 data class RegistroEstudianteMPAZ(
     val nombre: String,
     val correo: String,
     val contrasena: String
+)
+
+data class ActualizarPerfilMPAZ(val nombre: String)
+
+data class SolicitudRecuperacionMPAZ(val correo: String)
+
+data class ConfirmacionRecuperacionMPAZ(
+    val codigo: String,
+    val nuevaContrasena: String
 )
 
 data class LoginEstudianteMPAZ(
@@ -20,7 +30,8 @@ data class EstudianteRespuestaMPAZ(
     val id: Long,
     val nombre: String,
     val correo: String,
-    val curso: String
+    val curso: String,
+    val rol: String? = null
 )
 
 interface EstudiantesApiMPAZ {
@@ -37,6 +48,21 @@ interface EstudiantesApiMPAZ {
 
     @GET("api/estudiantes/perfil")
     suspend fun obtenerPerfil(): Response<EstudianteRespuestaMPAZ>
+
+    @PUT("api/estudiantes/perfil")
+    suspend fun actualizarPerfil(
+        @Body datos: ActualizarPerfilMPAZ
+    ): Response<EstudianteRespuestaMPAZ>
+
+    @POST("api/estudiantes/recuperacion/solicitar")
+    suspend fun solicitarRecuperacion(
+        @Body datos: SolicitudRecuperacionMPAZ
+    ): Response<Unit>
+
+    @POST("api/estudiantes/recuperacion/confirmar")
+    suspend fun confirmarRecuperacion(
+        @Body datos: ConfirmacionRecuperacionMPAZ
+    ): Response<Unit>
 
     @POST("api/estudiantes/logout")
     suspend fun cerrarSesion(): Response<Unit>
