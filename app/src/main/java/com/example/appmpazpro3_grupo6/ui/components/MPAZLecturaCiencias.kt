@@ -67,6 +67,8 @@ fun MPAZLecturaCienciasContenido(
                 color = MPAZTexto
             )
 
+            BuscadorWikipediaMPAZ()
+
             when (estado) {
 
                 EstadoLecturaCiencias.Cargando -> {
