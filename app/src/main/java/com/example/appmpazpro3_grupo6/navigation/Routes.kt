@@ -5,6 +5,8 @@ object Routes {
     const val LOGIN = "login"
     const val REGISTRO = "registro"
     const val PERFIL = "perfil"
+    const val EDITAR_PERFIL = "editar_perfil"
+    const val RECUPERAR_CONTRASENA = "recuperar_contrasena"
     const val ASIGNATURAS = "asignaturas"
     const val METAS = "metas"
     const val MODO_ESTUDIO = "modo_estudio"

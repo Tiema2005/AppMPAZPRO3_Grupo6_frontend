@@ -22,10 +22,13 @@ import com.example.appmpazpro3_grupo6.ui.components.MPAZBackground
 import com.example.appmpazpro3_grupo6.ui.screens.AsignaturaDetalleScreen
 import com.example.appmpazpro3_grupo6.ui.screens.AsignaturasScreen
 import com.example.appmpazpro3_grupo6.ui.screens.BienvenidaScreen
+import com.example.appmpazpro3_grupo6.ui.screens.EditarPerfilScreen
 import com.example.appmpazpro3_grupo6.ui.screens.LoginScreen
+import com.example.appmpazpro3_grupo6.ui.screens.RecuperarContrasenaScreen
 import com.example.appmpazpro3_grupo6.ui.screens.MetasScreen
 import com.example.appmpazpro3_grupo6.ui.screens.ModoEstudioScreen
 import com.example.appmpazpro3_grupo6.ui.screens.PerfilScreen
+import com.example.appmpazpro3_grupo6.ui.screens.PanelRolesScreen
 import com.example.appmpazpro3_grupo6.ui.screens.RegistroScreen
 import com.example.appmpazpro3_grupo6.ui.screens.SeleccionDificultadScreen
 import com.example.appmpazpro3_grupo6.ui.theme.MPAZCoral
@@ -49,6 +52,7 @@ fun AppNavigation() {
 
     val cuentaActual by cuentaViewModel.cuentaActual.collectAsState()
     val errorCuenta by cuentaViewModel.mensajeError.collectAsState()
+    val procesandoCuenta by cuentaViewModel.procesando.collectAsState()
 
     val progresoActual by progresoViewModel.progreso.collectAsState()
     val errorProgreso by progresoViewModel.errorGuardado.collectAsState()
@@ -62,8 +66,11 @@ fun AppNavigation() {
     val metasProcesando by metasViewModel.procesando.collectAsState()
     val errorMetas by metasViewModel.mensajeError.collectAsState()
 
-    LaunchedEffect(cuentaActual?.correo) {
-        progresoViewModel.activarCuenta(cuentaActual?.correo)
+    LaunchedEffect(cuentaActual?.correo, cuentaActual?.rol) {
+        val correoEstudiante = cuentaActual?.takeIf {
+            it.rol == "ESTUDIANTE"
+        }?.correo
+        progresoViewModel.activarCuenta(correoEstudiante)
     }
 
     NavHost(
@@ -89,6 +96,9 @@ fun AppNavigation() {
                 onCrearCuentaClick = {
                     navController.navigate(Routes.REGISTRO)
                 },
+                onRecuperarContrasenaClick = {
+                    navController.navigate(Routes.RECUPERAR_CONTRASENA)
+                },
                 onIngresarClick = { _, _ ->
 
                     metasViewModel.limpiar()
@@ -101,6 +111,12 @@ fun AppNavigation() {
                     }
                 },
                 cuentaViewModel = cuentaViewModel
+            )
+        }
+
+        composable(Routes.RECUPERAR_CONTRASENA) {
+            RecuperarContrasenaScreen(
+                onVolver = { navController.popBackStack() }
             )
         }
 
@@ -160,7 +176,24 @@ fun AppNavigation() {
                     cuentaProgreso == correoNormalizado &&
                             !cargandoProgreso
 
-                if (!progresoListo) {
+                if (cuenta.rol != "ESTUDIANTE") {
+
+                    PanelRolesScreen(
+                        idActual = cuenta.id,
+                        nombre = cuenta.nombre,
+                        rol = cuenta.rol,
+                        onEditarPerfilClick = {
+                            cuentaViewModel.limpiarError()
+                            navController.navigate(Routes.EDITAR_PERFIL)
+                        },
+                        onCerrarSesion = {
+                            progresoViewModel.activarCuenta(null)
+                            metasViewModel.limpiar()
+                            cuentaViewModel.cerrarSesion()
+                        }
+                    )
+
+                } else if (!progresoListo) {
 
                     PantallaCargandoProgresoMPAZ()
 
@@ -226,6 +259,11 @@ fun AppNavigation() {
                             navController.popBackStack()
                         },
 
+                        onEditarPerfilClick = {
+                            cuentaViewModel.limpiarError()
+                            navController.navigate(Routes.EDITAR_PERFIL)
+                        },
+
                         onCerrarSesionClick = {
                             progresoViewModel.activarCuenta(null)
                             metasViewModel.limpiar()
@@ -233,6 +271,33 @@ fun AppNavigation() {
                         }
                     )
                 }
+            }
+        }
+
+        composable(Routes.EDITAR_PERFIL) {
+            val cuenta = cuentaActual
+            if (cuenta == null) {
+                LaunchedEffect(Unit) {
+                    navController.navigate(Routes.LOGIN) {
+                        popUpTo(Routes.BIENVENIDA) { inclusive = false }
+                        launchSingleTop = true
+                    }
+                }
+            } else {
+                EditarPerfilScreen(
+                    idCuenta = cuenta.id,
+                    nombreActual = cuenta.nombre,
+                    correo = cuenta.correo,
+                    curso = cuenta.curso,
+                    guardando = procesandoCuenta,
+                    mensajeError = errorCuenta,
+                    onVolver = { navController.popBackStack() },
+                    onGuardar = { nombre ->
+                        cuentaViewModel.actualizarPerfil(nombre) {
+                            navController.popBackStack()
+                        }
+                    }
+                )
             }
         }
 

@@ -39,6 +39,7 @@ fun PerfilScreen(
     onModoEstudioClick: () -> Unit = {},
     onVolverClick: () -> Unit = {},
     onCerrarSesionClick: () -> Unit = {},
+    onEditarPerfilClick: () -> Unit = {},
     perfilImagenViewModel: PerfilImagenViewModel = viewModel()
 ) {
     val imagenUri by perfilImagenViewModel.imagenUri.collectAsState()
@@ -113,7 +114,8 @@ fun PerfilScreen(
         onMisMetasClick = onMisMetasClick,
         onModoEstudioClick = onModoEstudioClick,
         onVolverClick = onVolverClick,
-        onCerrarSesionClick = onCerrarSesionClick
+        onCerrarSesionClick = onCerrarSesionClick,
+        onEditarPerfilClick = onEditarPerfilClick
     )
 }
 
@@ -137,7 +139,8 @@ private fun ContenidoPerfil(
     onMisMetasClick: () -> Unit,
     onModoEstudioClick: () -> Unit,
     onVolverClick: () -> Unit,
-    onCerrarSesionClick: () -> Unit
+    onCerrarSesionClick: () -> Unit,
+    onEditarPerfilClick: () -> Unit
 ) {
     val progresoSeguro = progreso.coerceIn(0f, 1f)
 
@@ -213,6 +216,13 @@ private fun ContenidoPerfil(
                     )
 
                     Spacer(Modifier.height(22.dp))
+
+                    MPAZSecondaryButton(
+                        texto = "Editar mis datos",
+                        onClick = onEditarPerfilClick
+                    )
+
+                    Spacer(Modifier.height(12.dp))
 
                     MPAZSecondaryButton(
                         texto = "Elegir de galería",
@@ -507,7 +517,8 @@ fun PerfilScreenPreview() {
             onMisMetasClick = {},
             onModoEstudioClick = {},
             onVolverClick = {},
-            onCerrarSesionClick = {}
+            onCerrarSesionClick = {},
+            onEditarPerfilClick = {}
         )
     }
 }

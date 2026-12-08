@@ -25,6 +25,7 @@ import com.example.appmpazpro3_grupo6.viewmodel.CuentaViewModel
 fun LoginScreen(
     onVolverClick: () -> Unit = {},
     onCrearCuentaClick: () -> Unit = {},
+    onRecuperarContrasenaClick: () -> Unit = {},
     onIngresarClick: (String, String) -> Unit = { _, _ -> },
     cuentaViewModel: CuentaViewModel = viewModel()
 ) {
@@ -36,6 +37,7 @@ fun LoginScreen(
         mensajeError = mensajeError,
         onVolverClick = onVolverClick,
         onCrearCuentaClick = onCrearCuentaClick,
+        onRecuperarContrasenaClick = onRecuperarContrasenaClick,
         onEditar = {
             cuentaViewModel.limpiarError()
         },
@@ -60,6 +62,7 @@ private fun FormularioLogin(
     mensajeError: String?,
     onVolverClick: () -> Unit,
     onCrearCuentaClick: () -> Unit,
+    onRecuperarContrasenaClick: () -> Unit,
     onEditar: () -> Unit,
     onIniciarSesion: (String, String) -> Unit
 ) {
@@ -231,6 +234,13 @@ private fun FormularioLogin(
                                 texto = "Crear cuenta",
                                 onClick = onCrearCuentaClick
                             )
+
+                            Spacer(Modifier.height(10.dp))
+
+                            MPAZSecondaryButton(
+                                texto = "¿Olvidaste tu contraseña?",
+                                onClick = onRecuperarContrasenaClick
+                            )
                         }
                     }
                 }
@@ -253,6 +263,7 @@ fun PreviewLoginScreen() {
             mensajeError = null,
             onVolverClick = {},
             onCrearCuentaClick = {},
+            onRecuperarContrasenaClick = {},
             onEditar = {},
             onIniciarSesion = { _, _ -> }
         )
