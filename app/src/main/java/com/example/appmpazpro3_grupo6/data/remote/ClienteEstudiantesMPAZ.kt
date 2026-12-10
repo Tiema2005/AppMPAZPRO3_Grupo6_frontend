@@ -101,7 +101,7 @@ class ClienteEstudiantesMPAZ private constructor(
 object SesionEstudiantesMPAZ {
 
     private const val BASE_URL =
-        "https://54-224-61-14.sslip.io/"
+        "https://32-198-12-127.sslip.io/"
 
     val cliente: ClienteEstudiantesMPAZ by lazy {
         ClienteEstudiantesMPAZ.crear(BASE_URL)

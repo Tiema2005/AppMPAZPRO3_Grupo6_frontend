@@ -10,8 +10,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class RolesViewModel : ViewModel() {
-    private val repo = RolesRepositoryMPAZ()
+class RolesViewModel(
+    private val repo: RolesRepositoryMPAZ = RolesRepositoryMPAZ()
+) : ViewModel() {
     private val _alumnos = MutableStateFlow<List<EstudianteRespuestaMPAZ>>(emptyList())
     val alumnos = _alumnos.asStateFlow()
     private val _usuarios = MutableStateFlow<List<EstudianteRespuestaMPAZ>>(emptyList())

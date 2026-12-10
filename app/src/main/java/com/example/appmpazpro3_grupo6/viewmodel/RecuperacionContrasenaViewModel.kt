@@ -9,9 +9,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 
-class RecuperacionContrasenaViewModel : ViewModel() {
-
-    private val repositorio = RecuperacionContrasenaRepository()
+class RecuperacionContrasenaViewModel(
+    private val repositorio: RecuperacionContrasenaRepository = RecuperacionContrasenaRepository()
+) : ViewModel() {
     private val _procesando = MutableStateFlow(false)
     val procesando = _procesando.asStateFlow()
     private val _solicitado = MutableStateFlow(false)

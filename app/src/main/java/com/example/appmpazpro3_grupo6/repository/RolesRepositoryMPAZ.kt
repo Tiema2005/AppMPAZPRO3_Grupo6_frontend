@@ -6,9 +6,11 @@ import com.example.appmpazpro3_grupo6.data.remote.ProgresoRemotoMPAZ
 import com.example.appmpazpro3_grupo6.data.remote.SesionEstudiantesMPAZ
 import com.example.appmpazpro3_grupo6.data.remote.VincularApoderadoMPAZ
 import retrofit2.Response
+import com.example.appmpazpro3_grupo6.data.remote.RolesApiMPAZ
 
-class RolesRepositoryMPAZ {
-    private val api = SesionEstudiantesMPAZ.cliente.rolesApi
+class RolesRepositoryMPAZ(
+    private val api: RolesApiMPAZ = SesionEstudiantesMPAZ.cliente.rolesApi
+) {
 
     suspend fun alumnos(): List<EstudianteRespuestaMPAZ> =
         obtener(api.listarAlumnos())
