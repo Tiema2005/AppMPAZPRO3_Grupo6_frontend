@@ -6,7 +6,7 @@
 
 **Versión:** 1.0  
 **Plataforma:** Android  
-**Estado:** Versión académica con APK release firmado y pruebas automatizadas.
+**Estado:** Cierre técnico del 10-12-2026: backend en AWS, APK Release firmado y pruebas automatizadas aprobadas; validación física de esta versión pendiente.
 
 ---
 
@@ -84,11 +84,12 @@ Cada actividad incorpora una pregunta, alternativas de respuesta, identificació
 - Validación de campos obligatorios.
 - Mensajes de error y estados de carga.
 - Integración con el backend Spring Boot.
-- Navegación hacia el perfil del estudiante.
+- Navegación según el rol autenticado.
 
 ### 4.4. Perfil del estudiante
 
 - Visualización de nombre y curso.
+- Edición del nombre del perfil mediante la API.
 - Fotografía de perfil desde la galería.
 - Captura de fotografía mediante la cámara.
 - Objetivo educativo personal.
@@ -132,6 +133,21 @@ Las actividades educativas contienen referencias a artículos relacionados con s
 Esta integración permite consultar información complementaria y abrir el artículo correspondiente como fuente de apoyo.
 
 Se implementaron componentes, repositorios y ViewModel reutilizables para utilizar esta funcionalidad en distintas asignaturas.
+
+### 4.9. Roles y recuperación de contraseña
+
+| Rol | Funciones diferenciadas |
+|---|---|
+| Estudiante | Actividades educativas, metas y progreso propio. |
+| Docente | Consulta de alumnos del mismo curso y su progreso. |
+| Apoderado | Consulta de alumnos vinculados y su progreso. |
+| Administrador | Consulta de usuarios, gestión de roles y vinculación de apoderados. |
+
+El registro público crea cuentas de estudiante. Los permisos se verifican en el backend. La recuperación envía un código de 12 caracteres por correo, válido durante 10 minutos y de un solo uso. El cambio de contraseña invalida las sesiones anteriores. La API limita solicitudes abusivas mediante HTTP 429.
+
+### 4.10. Accesibilidad y recursos nativos
+
+La aplicación incorpora cámara, selector de imágenes, reconocimiento de voz con permiso de micrófono y lectura de preguntas mediante TextToSpeech. Se requiere comprobar estos recursos en un dispositivo con los servicios y permisos correspondientes para la versión Release actual.
 
 ## 5. Tecnologías utilizadas
 
@@ -231,36 +247,37 @@ Las pruebas se encuentran en:
 
 ## 8. Comunicación con Spring Boot
 
-La aplicación integra servicios remotos para autenticación, gestión de estudiantes, metas y seguimiento del progreso.
+- Backend: [AppMPAZPRO3_Grupo6_backend](https://github.com/Tiema2005/AppMPAZPRO3_Grupo6_backend).
+- URL configurada al cierre: `https://32-198-12-127.sslip.io/`.
+- Archivo: `app/src/main/java/com/example/appmpazpro3_grupo6/data/remote/ClienteEstudiantesMPAZ.kt`.
+- Comprobación pública: `GET /api/estado` (200); `GET /api/roles/yo` sin sesión (401).
 
-Entre sus endpoints se encuentran:
+Retrofit y OkHttp consumen la API y conservan las cookies de sesión en memoria. Spring Boot valida la sesión y los permisos en cada operación correspondiente. No se utiliza JWT.
 
-| Endpoint | Función |
+| Método y ruta | Función |
 |---|---|
-| `GET /api/estado` | Consultar el estado del backend |
-| `GET /api/metas` | Listar metas |
-| `GET /api/metas/{id}` | Consultar una meta |
-| `POST /api/metas` | Crear una meta |
-| `PUT /api/metas/{id}` | Actualizar una meta |
-| `DELETE /api/metas/{id}` | Eliminar una meta |
+| `GET /api/estado` | Estado del servicio |
+| `POST /api/estudiantes/registro` | Registrar estudiante |
+| `POST /api/estudiantes/login` | Iniciar sesión |
+| `GET /api/estudiantes/perfil` | Consultar perfil |
+| `PUT /api/estudiantes/perfil` | Editar nombre |
+| `POST /api/estudiantes/logout` | Cerrar sesión |
+| `POST /api/estudiantes/recuperacion/solicitar` | Solicitar código |
+| `POST /api/estudiantes/recuperacion/confirmar` | Cambiar contraseña |
+| `GET, POST /api/metas` | Listar y crear metas |
+| `GET, PUT, DELETE /api/metas/{id}` | Consultar, actualizar y eliminar meta |
+| `GET, POST /api/progreso` | Listar y guardar progreso |
+| `GET /api/progreso/asignatura/{asignatura}` | Consultar por asignatura |
+| `GET, PUT /api/progreso/{id}` | Consultar y actualizar progreso |
+| `GET, PUT /api/progreso/detalle` | Consultar y guardar progreso detallado |
+| `GET /api/roles/yo` | Identidad y rol actuales |
+| `GET /api/roles/usuarios` | Listar usuarios (administrador) |
+| `PUT /api/roles/usuarios/{id}/rol` | Cambiar rol (administrador) |
+| `GET /api/roles/alumnos` | Listar alumnos autorizados |
+| `GET /api/roles/alumnos/{id}/progreso` | Consultar progreso autorizado |
+| `PUT /api/roles/alumnos/{id}/apoderado` | Vincular o desvincular apoderado (administrador) |
 
-También existen servicios para estudiantes y progreso académico.
-
-El backend utiliza PostgreSQL como sistema de almacenamiento.
-
-### Configuración de conexión
-
-La dirección del servidor se encuentra en:
-
-`data/remote/ClienteEstudiantesMPAZ.kt`
-
-La configuración actual utiliza `http://10.0.2.2:8080/`, correspondiente al acceso al servidor local desde el emulador Android.
-
-Para utilizar las funcionalidades remotas en un teléfono independiente, se requiere configurar un backend accesible desde ese dispositivo.
-
-**No se debe utilizar la configuración local del emulador como dirección de producción.**
-
-Para un despliegue real se recomienda utilizar HTTPS, una configuración de red adecuada y medidas de seguridad para proteger las credenciales.
+AWS EC2 aloja Spring Boot detrás de Caddy (HTTPS); PostgreSQL reside en Amazon RDS. La IP pública puede cambiar si se detiene y vuelve a iniciar EC2. Si cambia, se debe actualizar la URL, configurar HTTPS para el nuevo nombre, recompilar y firmar el APK con la misma clave. La disponibilidad depende del laboratorio y su presupuesto.
 
 ## 9. Requisitos de ejecución
 
@@ -297,7 +314,7 @@ Para un despliegue real se recomienda utilizar HTTPS, una configuración de red 
 
 Repositorio:
 
-https://github.com/Tiema2005/AppMPAZPRO3_Grupo6
+https://github.com/Tiema2005/AppMPAZPRO3_Grupo6_frontend
 
 ### Compilación Debug
 
@@ -313,104 +330,69 @@ La generación de una APK release instalable requiere una firma digital válida.
 
 ## 11. Pruebas y calidad de software
 
-Se implementaron pruebas automatizadas sobre validaciones, repositorios, ViewModel, integración con APIs y componentes de interfaz.
+Resultados registrados el 10-12-2026, sobre el código de los commits `07fe894` (frontend) y `2a49413` (backend):
 
-### Pruebas unitarias
+| Suite | Total | Aprobadas | Fallos/errores | Omitidas |
+|---|---:|---:|---:|---:|
+| Android JVM | 215 | 208 | 0 | 7 |
+| Backend | 30 | 30 | 0 | 0 |
+| **Total** | **245** | **238** | **0** | **7** |
 
-Se realizaron pruebas sobre:
+Las siete pruebas de integración real se omiten por defecto mediante `MPAZ_REAL_INTEGRATION`. No se cuentan como aprobadas. No habilitarlas contra datos de producción sin revisar sus operaciones.
 
-- Validación de formularios.
-- Operaciones de repositorios.
-- Estados de ViewModel.
-- Gestión de estudiantes y metas.
-- Progreso académico.
-- Tratamiento de errores y excepciones.
-- Integración de lectura con Wikipedia.
+```powershell
+.\gradlew.bat :app:testDebugUnitTest :app:createDebugUnitTestCoverageReport --console=plain
+```
 
-Comando:
+Informe: `app/build/reports/coverage/test/debug/index.html`.
 
-`.\gradlew.bat :app:testDebugUnitTest`
+### Cobertura JaCoCo (instrucciones)
 
-Las ejecuciones finales registradas terminaron con `BUILD SUCCESSFUL`.
-
-### Pruebas de Wikipedia
-
-Se implementaron pruebas para comprobar las referencias a Wikipedia de las cuatro asignaturas y la reutilización de la integración.
-
-Incluyen las clases `WikipediaBancoCompletoTest`, `WikipediaActividadesTest` y `LecturasCienciasReutilizacionTest`, entre otras.
-
-Las comprobaciones del banco de 60 ejercicios finalizaron exitosamente durante el desarrollo.
-
-### Pruebas instrumentadas
-
-Se ejecutaron pruebas en un Motorola moto g34 5G con Android 15.
-
-**Resultado documentado:**
-
-| Indicador | Resultado |
+| Paquete de lógica | Cobertura |
 |---|---:|
-| Pruebas ejecutadas | 14 |
-| Aprobadas | 14 |
-| Fallidas | 0 |
-| Omitidas | 0 |
-| Porcentaje de éxito | 100 % |
+| `repository` | 90,72% |
+| `viewmodel` | 88,97% |
+| `validation` | 91,26% |
+| `data.remote` | 72,77% |
+| **Ponderada: 8.854 / 9.956 instrucciones** | **88,93%** |
 
-Las pruebas incluyen validación de formularios, componentes de interfaz Compose y verificación del contexto Android.
+Es una medición de los cuatro paquetes seleccionados, no la cobertura global del APK (24% redondeado en el informe, que incluye UI y navegación). No se afirma cobertura del 80% de toda la aplicación.
 
-Comando:
+### Pruebas instrumentadas anteriores
 
-`.\gradlew.bat :app:connectedDebugAndroidTest`
+El 23-11-2026 se documentaron 14/14 pruebas aprobadas en Motorola moto g34 5G, Android 15 (ver [LT-72](docs/LT72_pruebas_interfaz.md)). Este resultado es histórico y no corresponde a una ejecución del Release de diciembre. Para repetirlas con un dispositivo conectado:
 
-La ejecución requiere un dispositivo físico o emulador disponible. Una ejecución posterior no pudo realizarse porque no había dispositivos conectados; esto no corresponde a un fallo de las pruebas.
+```powershell
+.\gradlew.bat :app:connectedDebugAndroidTest
+```
 
-### Cobertura
+### Verificaciones funcionales remotas
 
-El proyecto incorpora JaCoCo y clases de pruebas destinadas a validar la lógica de repositorios, ViewModel y otros componentes.
+En AWS se comprobaron los cuatro roles, recuperación por correo, invalidación de sesión anterior, restricciones de acceso, límites HTTP 429 y CRUD de metas con eliminación de la meta temporal. La comprobación visual de la versión actual en un teléfono sigue pendiente.
 
-La existencia de estas pruebas no equivale, por sí sola, a una medición global de cobertura. Debe consultarse el informe correspondiente para confirmar un porcentaje específico.
+## 12. APK Release firmada
 
-## 12. APK release firmada
-
-Se generó la primera versión APK firmada de MPAZ PRO 3.º.
+Artefacto del cierre del 10-12-2026:
 
 | Característica | Valor |
 |---|---|
-| Versión | 1.0 |
-| `versionCode` | 1 |
-| Tipo | APK Release |
-| Archivo de respaldo | `MPAZ_PRO3_v1.0_firmada.apk` |
-| Tamaño | 49.420.063 bytes |
-| Algoritmo de firma | RSA |
-| Longitud de clave | 2048 bits |
-| Esquema válido | APK Signature Scheme V2 |
-| Resultado | Firma verificada correctamente |
+| Archivo | `MPAZ_PRO3_Release.apk` |
+| Tamaño | 49.558.874 bytes |
+| Firma | APK Signature Scheme v3, RSA 2048 bits |
+| Verificación | `Verifies`; alineación verificada |
+| SHA-256 | `695D165771F44E06525B1A4057B2CB14B13B3ACDFEBFF86BDC73A9A1AAC25904` |
 
-### Integridad SHA-256
+Ubicación local de entrega: `D:/MPAZ_Entrega_Final/MPAZ_PRO3_Release.apk`. La distribución del binario al evaluador se realiza por el canal de entrega académica; el binario no forma parte de este commit de documentación. Consultar [LT-76](docs/LT76_apk_release.md) para reproducir la firma.
 
-`F4E95252FD5340ADA02EE8D9440217CD1608E6E668D82B3DF8CB41E4ED6CDCBD`
-
-El hash SHA-256 del APK original coincide con el de su copia de respaldo.
-
-### Seguridad de la firma
-
-La clave privada `.jks` y sus contraseñas se mantienen fuera del repositorio.
-
-La misma clave debe conservarse para firmar futuras actualizaciones de la aplicación, manteniendo un identificador de aplicación compatible y aumentando el `versionCode`.
-
-**La APK no se incluye en este repositorio como archivo binario de entrega.** Se conserva de manera separada para su distribución y verificación.
+La clave `MPAZ_PRO3_FINAL.jks` (alias `mpazpro3`) se conserva fuera de GitHub, bajo custodia del equipo. No se publican contraseñas ni claves privadas. Para actualizar instalaciones futuras se debe usar la misma firma y un versionCode compatible. La nueva clave no permite actualizar una instalación firmada con la clave anterior o de depuración; una desinstalación podría borrar los datos locales.
 
 ## 13. Limitaciones conocidas
 
-La versión 1.0 está firmada y verificada criptográficamente, pero presenta las siguientes limitaciones:
-
-- La configuración actual del backend está dirigida al emulador Android.
-- Las funciones remotas requieren un servidor Spring Boot accesible desde el dispositivo.
-- El backend no está documentado como servicio público de producción.
-- La instalación de la APK release firmada todavía requiere validación en un dispositivo físico compatible.
-- No se documenta una función de recuperación de contraseñas.
-- La disponibilidad del contenido de Wikipedia depende de la conexión y del servicio externo.
-
-Por estas razones, la firma digital válida no debe interpretarse como una certificación de funcionamiento completo en cualquier dispositivo o red.
+- Falta comprobar la instalación y los recorridos de interfaz del APK Release del 10-12-2026 en un dispositivo físico compatible.
+- El backend académico depende de la disponibilidad de EC2, RDS y del presupuesto del laboratorio. La IP pública no es fija.
+- Wikipedia y los servicios de correo requieren conectividad y disponibilidad externa.
+- Los límites de recuperación son locales a una instancia y no sustituyen una auditoría de seguridad. Persisten posibles diferencias de tiempo de respuesta entre cuentas y escenarios de concurrencia por revisar.
+- El backend se despliega como una aplicación Spring Boot modular con una base de datos; no son microservicios desplegados de forma independiente.
 
 ## 14. Gestión del proyecto y evidencias
 
@@ -439,6 +421,7 @@ El proyecto fue desarrollado de forma colaborativa, utilizando GitHub para contr
 
 - `docs/LT72_pruebas_interfaz.md`: documentación de pruebas instrumentadas.
 - `docs/LT76_apk_release.md`: generación y verificación de la APK firmada.
+- `docs/cierre_eft.md`: resultados y checklist de demostración de la versión actual.
 - Historial de commits y Pull Requests de GitHub.
 - Capturas y resultados adjuntos a las actividades correspondientes de Jira.
 
@@ -456,13 +439,7 @@ El proyecto se desarrolló mediante trabajo colaborativo, con distribución de a
 
 ## 16. Estado del proyecto
 
-MPAZ PRO 3.º dispone de una implementación Android con pantallas educativas, navegación, banco de ejercicios, seguimiento de progreso, metas, integración con Wikipedia y servicios backend.
-
-Las principales modificaciones visuales y funcionales fueron integradas al repositorio, y se generó una APK release v1.0 con firma digital válida.
-
-**Estado de entrega:** versión académica documentada, con pruebas automatizadas registradas y primera APK firmada.
-
-**Validaciones futuras:** instalación de la APK release en dispositivo físico y configuración definitiva del backend para uso independiente del entorno local.
+Cierre técnico del 10-12-2026: código publicado, backend operativo por HTTPS, 238 pruebas aprobadas entre ambos proyectos, cobertura de lógica seleccionada del 88,93% y APK Release firmado y verificado. Los resultados de API y firma no equivalen a una validación de interfaz en teléfono. La entrega y la demostración física se deben completar de acuerdo con la pauta de evaluación.
 
 ---
 
