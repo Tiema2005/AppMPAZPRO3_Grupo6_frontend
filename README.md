@@ -379,12 +379,14 @@ Artefacto del cierre del 11-12-2026:
 
 | Característica | Valor |
 |---|---|
-| Archivo | `MPAZ_PRO3_Release.apk` |
+| Archivo publicado | `MPAZ_PRO3.apk` |
 | Firma | APK Signature Scheme v3, RSA 2048 bits |
 | Verificación | `Verifies`; alineación verificada |
 | SHA-256 | `92182E0B5B6240D258A9481C6922BEF3CBF7966D10CC75AA0B58558DA55CEA2B` |
 
-Ubicación local de entrega: `D:/MPAZ_Entrega_Academica_Final/MPAZ_PRO3_Release.apk`. La distribución del binario al evaluador se realiza por el canal de entrega académica; el binario no forma parte de este commit de documentación. Consultar [LT-76](docs/LT76_apk_release.md) para reproducir la firma.
+**[Descargar APK firmado](https://github.com/Tiema2005/AppMPAZPRO3_Grupo6_frontend/releases/download/v1.0.0-eft/MPAZ_PRO3.apk)** · [Ver Release v1.0.0-eft](https://github.com/Tiema2005/AppMPAZPRO3_Grupo6_frontend/releases/tag/v1.0.0-eft).
+
+Publicado el 11-12-2026 sobre el commit frontend `075aebb`; backend desplegado correspondiente al código de `2882dc6`. La copia de entrega académica se conserva como `MPAZ_PRO3_Release.apk`, con el mismo contenido y hash. El APK no requiere Android Studio para instalarse; necesita Android 13 o superior y el backend disponible para funciones remotas. Consultar [LT-76](docs/LT76_apk_release.md) para reproducir la firma.
 
 La clave `MPAZ_PRO3_FINAL.jks` (alias `mpazpro3`) se conserva fuera de GitHub, bajo custodia del equipo. No se publican contraseñas ni claves privadas. Para actualizar instalaciones futuras se debe usar la misma firma y un versionCode compatible. La nueva clave no permite actualizar una instalación firmada con la clave anterior o de depuración; una desinstalación podría borrar los datos locales.
 
@@ -409,6 +411,12 @@ El proyecto fue desarrollado de forma colaborativa, utilizando GitHub para contr
 | EP-11 | Integración de API externa |
 | EP-12 | Pruebas automatizadas y cobertura |
 | EP-13 | APK firmado, evidencias y defensa |
+| EP-14 / LT-80 | Gestión avanzada de usuarios y seguridad |
+| EP-15 / LT-81 | Mejoras de interfaz y experiencia de usuario |
+| EP-16 / LT-82 | Infraestructura AWS y seguridad HTTPS |
+| EP-17 / LT-83 | Registro por roles e invitaciones |
+| EP-18 / LT-84 | Validación integral de la aplicación |
+| EP-19 / LT-85 | Cierre técnico y entrega final EFT |
 
 ### Actividades de entrega
 
@@ -418,6 +426,12 @@ El proyecto fue desarrollado de forma colaborativa, utilizando GitHub para contr
 | LT-77 | Correcciones finales de las pantallas e ícono |
 | LT-76 | Generación y verificación del APK firmado |
 | LT-75 | Actualización del README y recopilación de evidencias |
+| LT-105 | Publicación del APK, revisión de requisitos y entrega AVA |
+| LT-106 | Consolidación de evidencias y ZIP académico |
+| LT-107 | Documentación y publicación de código definitivo |
+| LT-108 | Generación y verificación del APK Release definitivo |
+
+[Tablero Jira del equipo](https://duocuc-team-nnxwv1bq.atlassian.net/jira/software/projects/LT/list) (requiere permisos de acceso). Las nuevas actividades se registraron el 11-12-2026 como documentación retrospectiva del trabajo realizado; no se afirma que sus fechas de creación correspondan a las de implementación.
 
 ### Documentación complementaria
 

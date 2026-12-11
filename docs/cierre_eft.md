@@ -24,9 +24,17 @@ El 11-12-2026 los integrantes informaron haber seguido y completado los pasos de
 
 No se dispone aquí de un acta individual por dispositivo, capturas de cada caso ni tiempos de ejecución; conservar evidencias reales y no incluir claves, códigos, correos o datos de menores.
 
+## Publicación y planificación de cierre
+
+- Release [v1.0.0-eft](https://github.com/Tiema2005/AppMPAZPRO3_Grupo6_frontend/releases/tag/v1.0.0-eft) publicado el 11-12-2026, asociado a `075aebb`.
+- APK distribuido como [`MPAZ_PRO3.apk`](https://github.com/Tiema2005/AppMPAZPRO3_Grupo6_frontend/releases/download/v1.0.0-eft/MPAZ_PRO3.apk); el nombre de la copia académica es `MPAZ_PRO3_Release.apk`.
+- Código backend del cierre: `2882dc6`.
+- [Jira LT](https://duocuc-team-nnxwv1bq.atlassian.net/jira/software/projects/LT/list): seis épicas nuevas, LT-80 a LT-85 (EP-14 a EP-19), con tareas específicas de la EFT registradas retrospectivamente. El acceso depende de permisos.
+
 ## Pendientes de entrega
 
-- Revisar pauta original, formato y canal de entrega, acceso a repositorios y distribución del APK.
+- Confirmar los requisitos del docente sobre arquitectura modular, Jira frente a Trello y canal de entrega del proyecto.
+- Realizar entrega grupal y formularios individuales en AVA.
 - Conservar la JKS privada y confirmar el canal de entrega con el docente.
 - Verificar disponibilidad y presupuesto de AWS antes de la defensa.
 - Incorporar evidencias de colaboración reales y preparar demostración individual.

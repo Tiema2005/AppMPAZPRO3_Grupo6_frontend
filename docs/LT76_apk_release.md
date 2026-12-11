@@ -2,7 +2,9 @@
 
 ## Artefacto vigente
 
-- Archivo: `MPAZ_PRO3_Release.apk` (copia de `MPAZ_PRO3_Registro_Roles.apk`).
+- Archivo publicado: [`MPAZ_PRO3.apk`](https://github.com/Tiema2005/AppMPAZPRO3_Grupo6_frontend/releases/download/v1.0.0-eft/MPAZ_PRO3.apk).
+- [Release v1.0.0-eft](https://github.com/Tiema2005/AppMPAZPRO3_Grupo6_frontend/releases/tag/v1.0.0-eft), commit `075aebb`.
+- Copia de entrega: `MPAZ_PRO3_Release.apk` (mismo contenido que `MPAZ_PRO3_Registro_Roles.apk`).
 - SHA-256: `92182E0B5B6240D258A9481C6922BEF3CBF7966D10CC75AA0B58558DA55CEA2B`.
 - Firma: v3, RSA 2048, 1 firmante; `Verifies` y alineación comprobada.
 - Certificado SHA-256: `65cf4f93684fa0374508b2779fc789fac5670ba66074f8a4a622120d0dd6c9bb`.
