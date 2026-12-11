@@ -20,19 +20,24 @@ class CuentaRemotaRepository(
         nombre: String,
         correo: String,
         contrasena: String
-    ): CuentaEstudiante {
+    ): CuentaEstudiante = registrarConRol(nombre, correo, contrasena, "ESTUDIANTE", null)
 
+    suspend fun registrarConRol(nombre: String, correo: String, contrasena: String,
+                               rol: String, codigo: String?): CuentaEstudiante {
         val respuesta = cliente.api.registrar(
             RegistroEstudianteMPAZ(
                 nombre = nombre.trim(),
                 correo = correo.trim().lowercase(),
-                contrasena = contrasena
+                contrasena = contrasena,
+                rol = rol.takeIf { it != "ESTUDIANTE" },
+                codigoInvitacion = codigo
             )
         )
 
         if (!respuesta.isSuccessful) {
             val mensaje = when (respuesta.code()) {
                 400 -> "Revisa los datos de registro."
+                403 -> "Invitación inválida, vencida o no autorizada para este correo y rol."
                 409 -> "Este correo ya está registrado."
                 else -> "No se pudo registrar la cuenta. Código ${respuesta.code()}."
             }
@@ -40,6 +45,9 @@ class CuentaRemotaRepository(
             throw ErrorCuentaRemota(mensaje)
         }
 
+        if (rol != "ESTUDIANTE" && respuesta.body()?.rol != rol) {
+            throw ErrorCuentaRemota("El servidor no confirmó el rol solicitado. Consulta al administrador antes de volver a registrar.")
+        }
         if (respuesta.body() == null) {
             throw ErrorCuentaRemota(
                 "El servidor no devolvió los datos de registro."

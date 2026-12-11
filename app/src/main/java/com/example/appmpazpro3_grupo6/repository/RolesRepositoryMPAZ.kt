@@ -6,6 +6,9 @@ import com.example.appmpazpro3_grupo6.data.remote.ProgresoRemotoMPAZ
 import com.example.appmpazpro3_grupo6.data.remote.SesionEstudiantesMPAZ
 import com.example.appmpazpro3_grupo6.data.remote.VincularApoderadoMPAZ
 import retrofit2.Response
+import com.example.appmpazpro3_grupo6.data.remote.CrearInvitacionMPAZ
+import com.example.appmpazpro3_grupo6.data.remote.InvitacionRegistroMPAZ
+import com.example.appmpazpro3_grupo6.data.remote.RegistroEstudianteMPAZ
 import com.example.appmpazpro3_grupo6.data.remote.RolesApiMPAZ
 
 class RolesRepositoryMPAZ(
@@ -29,13 +32,19 @@ class RolesRepositoryMPAZ(
             api.vincularApoderado(id, VincularApoderadoMPAZ(apoderadoId))
         )
 
-    private fun <T> obtener(respuesta: Response<T>): T {
+    suspend fun crearInvitacion(correo: String, rol: String): InvitacionRegistroMPAZ =
+        obtener(api.crearInvitacion(CrearInvitacionMPAZ(correo.trim().lowercase(), rol)), "El correo ya está registrado.")
+
+    suspend fun crearUsuario(nombre: String, correo: String, contrasena: String, rol: String): EstudianteRespuestaMPAZ =
+        obtener(api.crearUsuario(RegistroEstudianteMPAZ(nombre.trim(), correo.trim().lowercase(), contrasena, rol)), "El correo ya está registrado.")
+
+    private fun <T> obtener(respuesta: Response<T>, conflicto: String = "Hay vinculaciones pendientes. Revisa los usuarios asignados."): T {
         if (!respuesta.isSuccessful) {
             val detalle = when (respuesta.code()) {
                 401 -> "Tu sesión expiró. Vuelve a iniciar sesión."
                 403 -> "No tienes permisos para realizar esta acción."
                 404 -> "El servidor aún no dispone de esta función o el registro no existe."
-                409 -> "Hay vinculaciones pendientes. Revisa los usuarios asignados."
+                409 -> conflicto
                 else -> "No se pudo completar la operación (${respuesta.code()})."
             }
             throw ErrorCuentaRemota(detalle)

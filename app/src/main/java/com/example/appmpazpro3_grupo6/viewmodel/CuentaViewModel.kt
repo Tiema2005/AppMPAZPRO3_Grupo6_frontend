@@ -45,6 +45,8 @@ class CuentaViewModel(
         correo: String,
         contrasena: String,
         curso: String,
+        rol: String = "ESTUDIANTE",
+        codigoInvitacion: String? = null,
         onExito: (CuentaEstudiante) -> Unit
     ) {
 
@@ -58,11 +60,11 @@ class CuentaViewModel(
             try {
 
                 val estudiante =
-                    repositorio.registrarCuenta(
-                        nombre = nombre,
-                        correo = correo,
-                        contrasena = contrasena
-                    )
+                    if (rol == "ESTUDIANTE") {
+                        repositorio.registrarCuenta(nombre, correo, contrasena)
+                    } else {
+                        repositorio.registrarConRol(nombre, correo, contrasena, rol, codigoInvitacion)
+                    }
 
                 _cuentaActual.value = estudiante
 

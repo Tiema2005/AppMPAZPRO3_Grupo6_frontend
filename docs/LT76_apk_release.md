@@ -1,12 +1,12 @@
-# LT-76 — APK Release: actualización del 10-12-2026
+# LT-76 — APK Release: actualización del 11-12-2026
 
 ## Artefacto vigente
 
-- Archivo: `MPAZ_PRO3_Release.apk` (49.558.874 bytes).
-- SHA-256: `695D165771F44E06525B1A4057B2CB14B13B3ACDFEBFF86BDC73A9A1AAC25904`.
+- Archivo: `MPAZ_PRO3_Release.apk` (copia de `MPAZ_PRO3_Registro_Roles.apk`).
+- SHA-256: `92182E0B5B6240D258A9481C6922BEF3CBF7966D10CC75AA0B58558DA55CEA2B`.
 - Firma: v3, RSA 2048, 1 firmante; `Verifies` y alineación comprobada.
 - Certificado SHA-256: `65cf4f93684fa0374508b2779fc789fac5670ba66074f8a4a622120d0dd6c9bb`.
-- Código: frontend `07fe894`. URL de AWS actual documentada en README.
+- Código: versión con registro por roles, mejoras visuales e IP fija, documentada en README.
 - Clave privada: `MPAZ_PRO3_FINAL.jks`, alias `mpazpro3`, custodia del equipo fuera de Git. La clave de la primera firma no se ha reutilizado.
 
 ## Reproducción de la firma
@@ -24,7 +24,7 @@ $ks = "D:\Claves_MPAZ\MPAZ_PRO3_FINAL.jks"
 Get-FileHash MPAZ_PRO3_Release.apk -Algorithm SHA256
 ```
 
-Detenerse si un comando falla. No sustituir el archivo de entrega sin verificar la firma. La instalación del Release actual en teléfono sigue pendiente. Para actualizar una versión con firma distinta se necesita una instalación limpia, que puede borrar datos locales; no desinstalar sin autorización y respaldo.
+Detenerse si un comando falla. No sustituir el archivo de entrega sin verificar la firma. El equipo confirmó instalación y comprobaciones funcionales en teléfonos el 11-12-2026. Para actualizar una versión con firma distinta se necesita una instalación limpia, que puede borrar datos locales; no desinstalar sin autorización y respaldo.
 
 ## Registro histórico (primera firma de noviembre)
 

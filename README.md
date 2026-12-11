@@ -6,7 +6,7 @@
 
 **Versión:** 1.0  
 **Plataforma:** Android  
-**Estado:** Cierre técnico del 10-12-2026: backend en AWS, APK Release firmado y pruebas automatizadas aprobadas; validación física de esta versión pendiente.
+**Estado:** Cierre técnico del 11-12-2026: backend AWS actualizado, APK Release firmado y pruebas automatizadas aprobadas; validación funcional en celulares confirmada por el equipo.
 
 ---
 
@@ -69,14 +69,15 @@ Cada actividad incorpora una pregunta, alternativas de respuesta, identificació
 - Diseño adaptable a distintos tamaños de pantalla.
 - Navegación hacia el inicio de sesión.
 
-### 4.2. Registro de estudiantes
+### 4.2. Registro por roles
 
 - Ingreso de nombre completo.
 - Validación de correo electrónico.
 - Ingreso y confirmación de contraseña.
 - Curso correspondiente a Tercero Básico.
 - Validaciones de formularios.
-- Integración con el servicio de registro de estudiantes.
+- Selector de los cuatro roles. Registro libre de estudiante y registro de los demás roles con invitación autorizada.
+- Creación directa de usuarios e invitaciones desde el panel administrativo.
 
 ### 4.3. Inicio de sesión
 
@@ -141,13 +142,13 @@ Se implementaron componentes, repositorios y ViewModel reutilizables para utiliz
 | Estudiante | Actividades educativas, metas y progreso propio. |
 | Docente | Consulta de alumnos del mismo curso y su progreso. |
 | Apoderado | Consulta de alumnos vinculados y su progreso. |
-| Administrador | Consulta de usuarios, gestión de roles y vinculación de apoderados. |
+| Administrador | Consulta de usuarios, creación de cuentas e invitaciones, gestión de roles y vinculación de apoderados. |
 
-El registro público crea cuentas de estudiante. Los permisos se verifican en el backend. La recuperación envía un código de 12 caracteres por correo, válido durante 10 minutos y de un solo uso. El cambio de contraseña invalida las sesiones anteriores. La API limita solicitudes abusivas mediante HTTP 429.
+El registro público permite elegir rol: estudiante sin invitación; docente, apoderado y administrador con invitación de un solo uso, ligada al correo y rol, válida durante 30 minutos. Un administrador autenticado puede crear usuarios de los cuatro roles directamente. Los formularios de recuperación y perfil se centran; el progreso se despliega debajo de cada alumno de manera independiente y la vinculación se realiza mediante selector de apoderados. Los permisos se verifican en el backend. La recuperación envía un código de 12 caracteres por correo, válido durante 10 minutos y de un solo uso. El cambio de contraseña invalida las sesiones anteriores. La API limita solicitudes abusivas mediante HTTP 429.
 
 ### 4.10. Accesibilidad y recursos nativos
 
-La aplicación incorpora cámara, selector de imágenes, reconocimiento de voz con permiso de micrófono y lectura de preguntas mediante TextToSpeech. Se requiere comprobar estos recursos en un dispositivo con los servicios y permisos correspondientes para la versión Release actual.
+La aplicación incorpora cámara, selector de imágenes, reconocimiento de voz con permiso de micrófono y lectura de preguntas mediante TextToSpeech. La ejecución requiere los servicios y permisos correspondientes del dispositivo. El equipo informó haber completado las comprobaciones funcionales en celular el 11-12-2026.
 
 ## 5. Tecnologías utilizadas
 
@@ -248,7 +249,7 @@ Las pruebas se encuentran en:
 ## 8. Comunicación con Spring Boot
 
 - Backend: [AppMPAZPRO3_Grupo6_backend](https://github.com/Tiema2005/AppMPAZPRO3_Grupo6_backend).
-- URL configurada al cierre: `https://32-198-12-127.sslip.io/`.
+- URL configurada al cierre: `https://3-214-253-72.sslip.io/`.
 - Archivo: `app/src/main/java/com/example/appmpazpro3_grupo6/data/remote/ClienteEstudiantesMPAZ.kt`.
 - Comprobación pública: `GET /api/estado` (200); `GET /api/roles/yo` sin sesión (401).
 
@@ -257,7 +258,7 @@ Retrofit y OkHttp consumen la API y conservan las cookies de sesión en memoria.
 | Método y ruta | Función |
 |---|---|
 | `GET /api/estado` | Estado del servicio |
-| `POST /api/estudiantes/registro` | Registrar estudiante |
+| `POST /api/estudiantes/registro` | Registrar cuenta por rol |
 | `POST /api/estudiantes/login` | Iniciar sesión |
 | `GET /api/estudiantes/perfil` | Consultar perfil |
 | `PUT /api/estudiantes/perfil` | Editar nombre |
@@ -272,12 +273,14 @@ Retrofit y OkHttp consumen la API y conservan las cookies de sesión en memoria.
 | `GET, PUT /api/progreso/detalle` | Consultar y guardar progreso detallado |
 | `GET /api/roles/yo` | Identidad y rol actuales |
 | `GET /api/roles/usuarios` | Listar usuarios (administrador) |
+| `POST /api/roles/usuarios` | Crear cuenta (administrador) |
+| `POST /api/roles/invitaciones` | Generar invitación (administrador) |
 | `PUT /api/roles/usuarios/{id}/rol` | Cambiar rol (administrador) |
 | `GET /api/roles/alumnos` | Listar alumnos autorizados |
 | `GET /api/roles/alumnos/{id}/progreso` | Consultar progreso autorizado |
 | `PUT /api/roles/alumnos/{id}/apoderado` | Vincular o desvincular apoderado (administrador) |
 
-AWS EC2 aloja Spring Boot detrás de Caddy (HTTPS); PostgreSQL reside en Amazon RDS. La IP pública puede cambiar si se detiene y vuelve a iniciar EC2. Si cambia, se debe actualizar la URL, configurar HTTPS para el nuevo nombre, recompilar y firmar el APK con la misma clave. La disponibilidad depende del laboratorio y su presupuesto.
+AWS EC2 aloja Spring Boot detrás de Caddy (HTTPS); PostgreSQL reside en Amazon RDS. La Elastic IP 3.214.253.72 se conserva mientras permanezca reservada y asociada; se comprobó un ciclo de apagado y encendido. Caddy gestiona el certificado público HTTPS. No liberar la IP. El APK no requiere USB ni un PC encendido, pero las funciones remotas requieren EC2 y RDS disponibles. La disponibilidad depende del laboratorio y su presupuesto.
 
 ## 9. Requisitos de ejecución
 
@@ -330,13 +333,13 @@ La generación de una APK release instalable requiere una firma digital válida.
 
 ## 11. Pruebas y calidad de software
 
-Resultados registrados el 10-12-2026, sobre el código de los commits `07fe894` (frontend) y `2a49413` (backend):
+Resultados registrados el 11-12-2026 sobre la versión de registro por roles:
 
 | Suite | Total | Aprobadas | Fallos/errores | Omitidas |
 |---|---:|---:|---:|---:|
-| Android JVM | 215 | 208 | 0 | 7 |
-| Backend | 30 | 30 | 0 | 0 |
-| **Total** | **245** | **238** | **0** | **7** |
+| Android JVM | 220 | 213 | 0 | 7 |
+| Backend | 36 | 36 | 0 | 0 |
+| **Total** | **256** | **249** | **0** | **7** |
 
 Las siete pruebas de integración real se omiten por defecto mediante `MPAZ_REAL_INTEGRATION`. No se cuentan como aprobadas. No habilitarlas contra datos de producción sin revisar sus operaciones.
 
@@ -350,13 +353,13 @@ Informe: `app/build/reports/coverage/test/debug/index.html`.
 
 | Paquete de lógica | Cobertura |
 |---|---:|
-| `repository` | 90,72% |
-| `viewmodel` | 88,97% |
+| `repository` | 90,19% |
+| `viewmodel` | 86,30% |
 | `validation` | 91,26% |
-| `data.remote` | 72,77% |
-| **Ponderada: 8.854 / 9.956 instrucciones** | **88,93%** |
+| `data.remote` | 68,52% |
+| **Ponderada por instrucciones** | **87,20%** |
 
-Es una medición de los cuatro paquetes seleccionados, no la cobertura global del APK (24% redondeado en el informe, que incluye UI y navegación). No se afirma cobertura del 80% de toda la aplicación.
+Es una medición de los cuatro paquetes seleccionados, no la cobertura global del APK (incluye UI y navegación; no se reporta aquí el porcentaje global actualizado). No se afirma cobertura del 80% de toda la aplicación.
 
 ### Pruebas instrumentadas anteriores
 
@@ -368,28 +371,27 @@ El 23-11-2026 se documentaron 14/14 pruebas aprobadas en Motorola moto g34 5G, A
 
 ### Verificaciones funcionales remotas
 
-En AWS se comprobaron los cuatro roles, recuperación por correo, invalidación de sesión anterior, restricciones de acceso, límites HTTP 429 y CRUD de metas con eliminación de la meta temporal. La comprobación visual de la versión actual en un teléfono sigue pendiente.
+En AWS se comprobaron los cuatro roles, recuperación por correo, invalidación de sesión anterior, restricciones de acceso, límites HTTP 429 y CRUD de metas con eliminación de la meta temporal. El 11-12-2026 se comprobó la nueva migración y los endpoints administrativos sin sesión (401). El equipo confirmó pruebas funcionales en celulares, incluyendo registro por roles, acceso, creación de usuarios, vinculación, recuperación, Wikipedia, metas y recursos nativos. Este registro manual no es un informe instrumentado ni una certificación de seguridad.
 
 ## 12. APK Release firmada
 
-Artefacto del cierre del 10-12-2026:
+Artefacto del cierre del 11-12-2026:
 
 | Característica | Valor |
 |---|---|
 | Archivo | `MPAZ_PRO3_Release.apk` |
-| Tamaño | 49.558.874 bytes |
 | Firma | APK Signature Scheme v3, RSA 2048 bits |
 | Verificación | `Verifies`; alineación verificada |
-| SHA-256 | `695D165771F44E06525B1A4057B2CB14B13B3ACDFEBFF86BDC73A9A1AAC25904` |
+| SHA-256 | `92182E0B5B6240D258A9481C6922BEF3CBF7966D10CC75AA0B58558DA55CEA2B` |
 
-Ubicación local de entrega: `D:/MPAZ_Entrega_Final/MPAZ_PRO3_Release.apk`. La distribución del binario al evaluador se realiza por el canal de entrega académica; el binario no forma parte de este commit de documentación. Consultar [LT-76](docs/LT76_apk_release.md) para reproducir la firma.
+Ubicación local de entrega: `D:/MPAZ_Entrega_Academica_Final/MPAZ_PRO3_Release.apk`. La distribución del binario al evaluador se realiza por el canal de entrega académica; el binario no forma parte de este commit de documentación. Consultar [LT-76](docs/LT76_apk_release.md) para reproducir la firma.
 
 La clave `MPAZ_PRO3_FINAL.jks` (alias `mpazpro3`) se conserva fuera de GitHub, bajo custodia del equipo. No se publican contraseñas ni claves privadas. Para actualizar instalaciones futuras se debe usar la misma firma y un versionCode compatible. La nueva clave no permite actualizar una instalación firmada con la clave anterior o de depuración; una desinstalación podría borrar los datos locales.
 
 ## 13. Limitaciones conocidas
 
-- Falta comprobar la instalación y los recorridos de interfaz del APK Release del 10-12-2026 en un dispositivo físico compatible.
-- El backend académico depende de la disponibilidad de EC2, RDS y del presupuesto del laboratorio. La IP pública no es fija.
+- Pruebas físicas confirmadas por el equipo; conservar capturas sin datos personales y repetir el recorrido de demostración antes de la evaluación.
+- El backend académico depende de la disponibilidad de EC2, RDS y del presupuesto del laboratorio. La Elastic IP permanece fija mientras el recurso se conserve; genera cargos aun sin EC2 en ejecución.
 - Wikipedia y los servicios de correo requieren conectividad y disponibilidad externa.
 - Los límites de recuperación son locales a una instancia y no sustituyen una auditoría de seguridad. Persisten posibles diferencias de tiempo de respuesta entre cuentas y escenarios de concurrencia por revisar.
 - El backend se despliega como una aplicación Spring Boot modular con una base de datos; no son microservicios desplegados de forma independiente.
@@ -439,7 +441,7 @@ El proyecto se desarrolló mediante trabajo colaborativo, con distribución de a
 
 ## 16. Estado del proyecto
 
-Cierre técnico del 10-12-2026: código publicado, backend operativo por HTTPS, 238 pruebas aprobadas entre ambos proyectos, cobertura de lógica seleccionada del 88,93% y APK Release firmado y verificado. Los resultados de API y firma no equivalen a una validación de interfaz en teléfono. La entrega y la demostración física se deben completar de acuerdo con la pauta de evaluación.
+Cierre técnico del 11-12-2026: 249 pruebas aprobadas, siete omitidas, cobertura de instrucciones de lógica seleccionada 87,20%, APK firmado y validación funcional en celulares confirmada por el equipo. AWS usa Elastic IP y HTTPS. La entrega académica y la demostración se ajustarán a la pauta del docente.
 
 ---
 

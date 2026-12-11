@@ -45,6 +45,40 @@ class RolesYRecuperacionViewModelTest {
         assertFalse(vm.cargando.value)
         assertNull(vm.error.value)
     }
+    @Test fun progresoDeVariosAlumnosSeConservaYSeOcultaPorSeparado() = runTest(dispatcher) {
+        val otro = alumno.copy(id = 20)
+        val dato = ProgresoRemotoMPAZ(1, "Matematica", 2, 1, 50.0)
+        coEvery { repoRoles.alumnos() } returns listOf(alumno, otro)
+        coEvery { repoRoles.progreso(19) } returns listOf(dato)
+        coEvery { repoRoles.progreso(20) } returns emptyList()
+        val vm = RolesViewModel(repoRoles)
+        vm.cargar("DOCENTE")
+        advanceUntilIdle()
+        vm.consultarProgreso(19)
+        advanceUntilIdle()
+        vm.consultarProgreso(20)
+        advanceUntilIdle()
+        assertEquals(mapOf(19L to listOf(dato), 20L to emptyList()), vm.progresosPorAlumno.value)
+        vm.ocultarProgreso(19)
+        assertEquals(setOf(20L), vm.progresosPorAlumno.value.keys)
+        vm.cargar("DOCENTE")
+        advanceUntilIdle()
+        assertTrue(vm.progresosPorAlumno.value.isEmpty())
+    }
+
+    @Test fun errorDeOtroAlumnoNoReemplazaProgresoAnterior() = runTest(dispatcher) {
+        val dato = ProgresoRemotoMPAZ(1, "Matematica", 2, 1, 50.0)
+        coEvery { repoRoles.progreso(19) } returns listOf(dato)
+        coEvery { repoRoles.progreso(20) } throws ErrorCuentaRemota("Sin permisos")
+        val vm = RolesViewModel(repoRoles)
+        vm.consultarProgreso(19)
+        advanceUntilIdle()
+        vm.consultarProgreso(20)
+        advanceUntilIdle()
+        assertEquals(mapOf(19L to listOf(dato)), vm.progresosPorAlumno.value)
+        assertEquals("Sin permisos", vm.error.value)
+    }
+
     @Test fun docenteNoSolicitaUsuariosAdministrativos() = runTest(dispatcher) {
         coEvery { repoRoles.alumnos() } returns listOf(alumno)
         val vm = RolesViewModel(repoRoles)

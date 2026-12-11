@@ -37,12 +37,14 @@ fun RegistroScreen(
         onEditar = {
             cuentaViewModel.limpiarError()
         },
-        onRegistrar = { nombre, correo, contrasena, curso ->
+        onRegistrar = { nombre, correo, contrasena, curso, rol, codigo ->
             cuentaViewModel.registrar(
                 nombre = nombre,
                 correo = correo,
                 contrasena = contrasena,
                 curso = curso,
+                rol = rol,
+                codigoInvitacion = codigo,
                 onExito = { estudiante ->
                     onRegistroExitoso(
                         estudiante.nombre,
@@ -60,7 +62,7 @@ private fun FormularioRegistro(
     mensajeError: String?,
     onVolverClick: () -> Unit,
     onEditar: () -> Unit,
-    onRegistrar: (String, String, String, String) -> Unit
+    onRegistrar: (String, String, String, String, String, String?) -> Unit
 ) {
     var nombre by rememberSaveable {
         mutableStateOf("")
@@ -79,6 +81,9 @@ private fun FormularioRegistro(
     }
 
     val curso = "3° Básico"
+    var rol by rememberSaveable { mutableStateOf("ESTUDIANTE") }
+    var codigo by remember { mutableStateOf("") }
+    var errorCodigo by remember { mutableStateOf<String?>(null) }
 
     var errorNombre by remember {
         mutableStateOf<String?>(null)
@@ -98,7 +103,7 @@ private fun FormularioRegistro(
 
     MPAZBackground {
         BoxWithConstraints(
-            modifier = Modifier.fillMaxSize()
+            modifier = Modifier.fillMaxSize().safeDrawingPadding().imePadding()
         ) {
             val alturaDisponible = maxHeight
 
@@ -129,7 +134,7 @@ private fun FormularioRegistro(
                         .fillMaxWidth()
                 ) {
                     Text(
-                        text = "Datos del estudiante",
+                        text = "Datos de la cuenta",
                         fontSize = 23.sp,
                         fontWeight = FontWeight.Bold,
                         color = MPAZTexto
@@ -209,6 +214,20 @@ private fun FormularioRegistro(
                         readOnly = true
                     )
 
+                    Spacer(Modifier.height(14.dp))
+                    SelectorRolRegistro(rol, !procesando) {
+                        rol = it
+                        codigo = ""
+                        errorCodigo = null
+                        onEditar()
+                    }
+                    if (rol != "ESTUDIANTE") {
+                        Text("Solicita una invitación al administrador para este correo y rol.", color = MPAZTextoSecundario)
+                        MPAZTextField(valor = codigo, onValorChange = {
+                            codigo = it.trim(); errorCodigo = null; onEditar()
+                        }, etiqueta = "Código de invitación", esContrasena = true,
+                            mensajeError = errorCodigo, enabled = !procesando)
+                    }
                     Spacer(Modifier.height(24.dp))
 
                     if (mensajeError != null) {
@@ -267,12 +286,22 @@ private fun FormularioRegistro(
                                 errorContrasena = resultado.contrasena
                                 errorConfirmacion = resultado.confirmacion
 
-                                if (resultado.esValido) {
+                                errorNombre = errorNombre ?: ValidadorFormulario.validarNombrePerfil(nombre)
+                                if (correo.trim().length > 180) errorCorreo = "Correo demasiado largo"
+                                if (contrasena.length < 8 || contrasena.toByteArray(Charsets.UTF_8).size > 72) {
+                                    errorContrasena = "Usa entre 8 caracteres y 72 bytes"
+                                }
+                                errorCodigo = if (rol != "ESTUDIANTE" && !codigo.matches(Regex("[a-fA-F0-9]{32}")))
+                                    "Ingresa el código de 32 caracteres" else null
+                                if (resultado.esValido && errorNombre == null && errorCorreo == null &&
+                                    errorContrasena == null && errorCodigo == null) {
                                     onRegistrar(
                                         nombre.trim(),
                                         correo.trim(),
                                         contrasena,
-                                        curso
+                                        curso,
+                                        rol,
+                                        codigo.takeIf { rol != "ESTUDIANTE" }
                                     )
                                 }
                             }
@@ -298,7 +327,7 @@ fun PreviewRegistroScreen() {
             mensajeError = null,
             onVolverClick = {},
             onEditar = {},
-            onRegistrar = { _, _, _, _ -> }
+            onRegistrar = { _, _, _, _, _, _ -> }
         )
     }
 }

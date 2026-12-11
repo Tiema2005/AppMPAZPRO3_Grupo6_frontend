@@ -9,7 +9,9 @@ import retrofit2.http.PUT
 data class RegistroEstudianteMPAZ(
     val nombre: String,
     val correo: String,
-    val contrasena: String
+    val contrasena: String,
+    val rol: String? = null,
+    val codigoInvitacion: String? = null
 )
 
 data class ActualizarPerfilMPAZ(val nombre: String)

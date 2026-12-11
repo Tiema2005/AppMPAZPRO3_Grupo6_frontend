@@ -4,10 +4,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.TextButton
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -41,8 +45,7 @@ fun PanelRolesScreen(
 ) {
     val alumnos by modelo.alumnos.collectAsState()
     val usuarios by modelo.usuarios.collectAsState()
-    val progreso by modelo.progreso.collectAsState()
-    val alumnoSeleccionado by modelo.alumnoSeleccionado.collectAsState()
+    val progresos by modelo.progresosPorAlumno.collectAsState()
     val cargando by modelo.cargando.collectAsState()
     val error by modelo.error.collectAsState()
     val mensaje by modelo.mensaje.collectAsState()
@@ -55,6 +58,8 @@ fun PanelRolesScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .safeDrawingPadding()
+                .imePadding()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 20.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -83,12 +88,15 @@ fun PanelRolesScreen(
 
             if (rol == "ADMINISTRADOR") {
                 Text("Gestión de usuarios", fontWeight = FontWeight.Bold, color = MPAZTexto)
+                GestionRegistroRoles(modelo, cargando, error, mensaje)
                 if (usuarios.isEmpty() && !cargando) {
                     Text("No hay usuarios disponibles.", color = MPAZTextoSecundario)
                 }
                 usuarios.forEach { usuario ->
+                    key(usuario.id) {
                     TarjetaUsuario(usuario, idActual, cargando) { nuevoRol ->
                         modelo.cambiarRol(usuario.id, nuevoRol)
+                    }
                     }
                 }
             }
@@ -98,46 +106,40 @@ fun PanelRolesScreen(
                 Text("No tienes alumnos asignados.", color = MPAZTextoSecundario)
             }
             alumnos.forEach { alumno ->
+                key(alumno.id) {
                 MPAZCard(modifier = Modifier.fillMaxWidth()) {
                     Text(alumno.nombre, fontWeight = FontWeight.Bold, color = MPAZTexto)
                     Text("${alumno.curso} · ${alumno.correo}", color = MPAZTextoSecundario)
                     Spacer(Modifier.height(10.dp))
+                    val progreso = progresos[alumno.id]
                     OutlinedButton(
                         enabled = !cargando,
-                        onClick = { modelo.consultarProgreso(alumno.id) }
-                    ) { Text("Ver progreso") }
+                        onClick = {
+                            if (progreso == null) modelo.consultarProgreso(alumno.id)
+                            else modelo.ocultarProgreso(alumno.id)
+                        }
+                    ) { Text(if (progreso == null) "Ver progreso" else "Ocultar progreso") }
+                    if (progreso != null) {
+                        Spacer(Modifier.height(8.dp))
+                        HorizontalDivider()
+                        Spacer(Modifier.height(8.dp))
+                        Text("Progreso académico", fontWeight = FontWeight.Bold, color = MPAZTexto)
+                        if (progreso.isEmpty()) Text("Aún no registra progreso en asignaturas.")
+                        progreso.forEach { item ->
+                            Spacer(Modifier.height(6.dp))
+                            Text("${item.asignatura}: ${item.respuestasCorrectas}/${item.ejerciciosRespondidos} aciertos")
+                        }
+                    }
                     if (rol == "ADMINISTRADOR") {
-                        var apoderadoId by remember(alumno.id) { mutableStateOf("") }
-                        val esValido = apoderadoId.trim().toLongOrNull()?.let { it > 0 } == true
-                        OutlinedTextField(
-                            value = apoderadoId,
-                            onValueChange = { apoderadoId = it.filter(Char::isDigit) },
-                            label = { Text("ID del apoderado") },
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true
+                        Spacer(Modifier.height(12.dp))
+                        SelectorApoderado(
+                            apoderados = usuarios.filter { it.rol == "APODERADO" },
+                            cargando = cargando,
+                            onVincular = { modelo.vincularApoderado(alumno.id, it) },
+                            onQuitar = { modelo.vincularApoderado(alumno.id, null) }
                         )
-                        OutlinedButton(
-                            enabled = esValido && !cargando,
-                            onClick = { modelo.vincularApoderado(alumno.id, apoderadoId.toLong()) }
-                        ) { Text("Vincular apoderado") }
-                        OutlinedButton(
-                            enabled = !cargando,
-                            onClick = { modelo.vincularApoderado(alumno.id, null) }
-                        ) { Text("Quitar apoderado") }
                     }
                 }
-            }
-
-            if (alumnoSeleccionado != null) {
-                MPAZCard(modifier = Modifier.fillMaxWidth()) {
-                    Text("Progreso del alumno #$alumnoSeleccionado", fontWeight = FontWeight.Bold)
-                    if (progreso.isEmpty() && !cargando) {
-                        Text("Aún no registra progreso en asignaturas.")
-                    }
-                    progreso.forEach { item ->
-                        Spacer(Modifier.height(6.dp))
-                        Text("${item.asignatura}: ${item.respuestasCorrectas}/${item.ejerciciosRespondidos} aciertos")
-                    }
                 }
             }
 
@@ -154,32 +156,115 @@ private fun TarjetaUsuario(
     onCambiarRol: (String) -> Unit
 ) {
     var menuAbierto by remember(usuario.id) { mutableStateOf(false) }
+    var seleccionado by remember(usuario.id, usuario.rol) { mutableStateOf(usuario.rol ?: "ESTUDIANTE") }
     MPAZCard(modifier = Modifier.fillMaxWidth()) {
         Text("#${usuario.id} · ${usuario.nombre}", fontWeight = FontWeight.Bold, color = MPAZTexto)
         Text("${usuario.correo} · ${usuario.rol ?: "ESTUDIANTE"}", color = MPAZTextoSecundario)
-        Box {
-            OutlinedButton(
-                enabled = usuario.id != idActual && !cargando,
-                onClick = { menuAbierto = true }
-            ) {
-                Text(if (usuario.id == idActual) "Tu cuenta" else "Modificar rol")
+        OutlinedButton(
+            enabled = usuario.id != idActual && !cargando,
+            onClick = {
+                seleccionado = usuario.rol ?: "ESTUDIANTE"
+                menuAbierto = true
             }
-            DropdownMenu(
-                expanded = menuAbierto,
-                onDismissRequest = { menuAbierto = false }
-            ) {
-                rolesDisponibles.forEach { rol ->
-                    DropdownMenuItem(
-                        text = { Text(nombreRol(rol)) },
-                        onClick = {
-                            menuAbierto = false
-                            onCambiarRol(rol)
-                        }
-                    )
-                }
-            }
-        }
+        ) { Text(if (usuario.id == idActual) "Tu cuenta" else "Modificar rol") }
     }
+    if (menuAbierto) {
+        AlertDialog(
+            onDismissRequest = { menuAbierto = false },
+            title = { Text("Modificar rol", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+            text = {
+                Column(Modifier.fillMaxWidth().heightIn(max = 360.dp).verticalScroll(rememberScrollState())) {
+                    Text(usuario.nombre, modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center)
+                    rolesDisponibles.forEach { opcion ->
+                        OpcionSeleccion(opcionRol(opcion), seleccionado == opcion) { seleccionado = opcion }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = !cargando && seleccionado != (usuario.rol ?: "ESTUDIANTE"), onClick = {
+                    menuAbierto = false
+                    onCambiarRol(seleccionado)
+                }) { Text("Guardar") }
+            },
+            dismissButton = { TextButton(onClick = { menuAbierto = false }) { Text("Cancelar") } }
+        )
+    }
+}
+
+@Composable
+private fun OpcionSeleccion(texto: String, seleccionado: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().selectable(selected = seleccionado, onClick = onClick, role = Role.RadioButton)
+            .padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        RadioButton(selected = seleccionado, onClick = null)
+        Spacer(Modifier.width(8.dp))
+        Text(texto, modifier = Modifier.weight(1f))
+    }
+}
+
+@Composable
+private fun SelectorApoderado(
+    apoderados: List<EstudianteRespuestaMPAZ>,
+    cargando: Boolean,
+    onVincular: (Long) -> Unit,
+    onQuitar: () -> Unit
+) {
+    var abierto by remember { mutableStateOf(false) }
+    var seleccionado by remember { mutableStateOf<Long?>(null) }
+    var confirmarQuitar by remember { mutableStateOf(false) }
+    val apoderado = apoderados.firstOrNull { it.id == seleccionado }
+    OutlinedButton(enabled = !cargando && apoderados.isNotEmpty(), onClick = { abierto = true }) {
+        Text(apoderado?.let { "${it.nombre} · #${it.id}" } ?: "Seleccionar apoderado")
+    }
+    if (apoderado != null) Text(apoderado.correo, color = MPAZTextoSecundario)
+    if (apoderados.isEmpty()) Text("No hay usuarios con rol apoderado.", color = MPAZTextoSecundario)
+    OutlinedButton(enabled = !cargando && apoderado != null, onClick = {
+        apoderado?.let { onVincular(it.id) }
+    }) { Text("Vincular apoderado") }
+    OutlinedButton(enabled = !cargando, onClick = { confirmarQuitar = true }) { Text("Quitar apoderado") }
+    if (abierto) {
+        var provisional by remember { mutableStateOf(seleccionado) }
+        AlertDialog(
+            onDismissRequest = { abierto = false },
+            title = { Text("Seleccionar apoderado", modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Center) },
+            text = {
+                Column(Modifier.fillMaxWidth().heightIn(max = 340.dp).verticalScroll(rememberScrollState())) {
+                    apoderados.forEach { persona ->
+                        OpcionSeleccion("${persona.nombre} · #${persona.id}\n${persona.correo}", provisional == persona.id) {
+                            provisional = persona.id
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(enabled = apoderados.any { it.id == provisional }, onClick = {
+                seleccionado = provisional
+                abierto = false
+            }) { Text("Seleccionar") } },
+            dismissButton = { TextButton(onClick = { abierto = false }) { Text("Cancelar") } }
+        )
+    }
+    if (confirmarQuitar) {
+        AlertDialog(
+            onDismissRequest = { confirmarQuitar = false },
+            title = { Text("Quitar apoderado") },
+            text = { Text("¿Deseas desvincular al apoderado de este alumno?") },
+            confirmButton = { TextButton(enabled = !cargando, onClick = {
+                confirmarQuitar = false
+                seleccionado = null
+                onQuitar()
+            }) { Text("Quitar") } },
+            dismissButton = { TextButton(onClick = { confirmarQuitar = false }) { Text("Cancelar") } }
+        )
+    }
+}
+
+private fun opcionRol(rol: String) = when (rol) {
+    "ADMINISTRADOR" -> "Administrador"
+    "DOCENTE" -> "Docente"
+    "APODERADO" -> "Apoderado"
+    else -> "Estudiante"
 }
 
 private fun nombreRol(rol: String) = when (rol) {

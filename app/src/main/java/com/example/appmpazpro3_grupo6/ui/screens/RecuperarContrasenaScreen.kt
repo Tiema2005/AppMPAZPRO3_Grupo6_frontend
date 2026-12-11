@@ -1,8 +1,6 @@
 package com.example.appmpazpro3_grupo6.ui.screens
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
@@ -12,10 +10,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.appmpazpro3_grupo6.ui.components.MPAZBackground
+import com.example.appmpazpro3_grupo6.ui.components.MPAZFormularioCentrado
 import com.example.appmpazpro3_grupo6.ui.components.MPAZButton
 import com.example.appmpazpro3_grupo6.ui.components.MPAZCard
-import com.example.appmpazpro3_grupo6.ui.components.MPAZScreenHeader
 import com.example.appmpazpro3_grupo6.ui.components.MPAZSecondaryButton
 import com.example.appmpazpro3_grupo6.ui.components.MPAZTextField
 import com.example.appmpazpro3_grupo6.ui.theme.MPAZCoral
@@ -36,22 +33,18 @@ fun RecuperarContrasenaScreen(
     val completado by modelo.completado.collectAsState()
     val errorRemoto by modelo.error.collectAsState()
 
-    MPAZBackground {
-        Column(
-            modifier = Modifier.fillMaxSize()
-                .verticalScroll(rememberScrollState())
-                .padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            MPAZScreenHeader(
-                titulo = "Recuperar contraseña",
-                subtitulo = "Protege el acceso a tu cuenta",
-                onVolverClick = onVolver
-            )
+    MPAZFormularioCentrado(
+        titulo = "Recuperar contraseña",
+        subtitulo = "Protege el acceso a tu cuenta",
+        onVolver = onVolver
+    ) {
             MPAZCard(modifier = Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
                 if (completado) {
-                    Text("Tu contraseña fue actualizada. Ya puedes iniciar sesión.")
+                    Text(
+                        "Tu contraseña fue actualizada. Ya puedes iniciar sesión.",
+                        modifier = Modifier.fillMaxWidth(),
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                    )
                     Spacer(Modifier.height(16.dp))
                     MPAZButton(texto = "Volver al inicio", onClick = onVolver)
                 } else {
@@ -129,6 +122,5 @@ fun RecuperarContrasenaScreen(
                     MPAZSecondaryButton(texto = "Volver al inicio de sesión", onClick = onVolver)
                 }
             }
-        }
     }
 }
